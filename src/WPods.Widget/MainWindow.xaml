@@ -1,0 +1,237 @@
+<Window x:Class="WPods.Widget.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="WPods Widget"
+        Width="300" SizeToContent="Height"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="NoResize" Topmost="True" ShowInTaskbar="False"
+        FontFamily="Segoe UI" Foreground="#F8FAFC"
+        MouseLeftButtonDown="OnDrag">
+    <Window.Resources>
+        <FontFamily x:Key="Icons">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+        <SolidColorBrush x:Key="Muted" Color="#94A3B8" />
+        <SolidColorBrush x:Key="Track" Color="#334155" />
+        <SolidColorBrush x:Key="Green" Color="#4ADE80" />
+        <SolidColorBrush x:Key="Pink" Color="#FB7185" />
+        <Style x:Key="RingTrack" TargetType="Ellipse">
+            <Setter Property="Stroke" Value="{StaticResource Track}" />
+            <Setter Property="StrokeThickness" Value="6" />
+        </Style>
+        <Style x:Key="RingValue" TargetType="Ellipse">
+            <Setter Property="Stroke" Value="{StaticResource Green}" />
+            <Setter Property="StrokeThickness" Value="6" />
+            <Setter Property="RenderTransformOrigin" Value="0.5,0.5" />
+            <Setter Property="RenderTransform">
+                <Setter.Value>
+                    <RotateTransform Angle="-90" />
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="RingText" TargetType="TextBlock">
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style x:Key="RingLabel" TargetType="TextBlock">
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,6,0,0" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="#CBD5E1" />
+        </Style>
+        <Style x:Key="SectionTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="#CBD5E1" />
+        </Style>
+        <Style x:Key="ModePill" TargetType="Border">
+            <Setter Property="Background" Value="#1F2937" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Height" Value="40" />
+            <Setter Property="Margin" Value="2,0" />
+            <EventSetter Event="MouseLeftButtonDown" Handler="OnModeClick" />
+        </Style>
+        <Style x:Key="ModeText" TargetType="TextBlock">
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+    </Window.Resources>
+
+    <Window.ContextMenu>
+        <ContextMenu x:Name="Menu">
+            <MenuItem x:Name="CompactItem" Header="Compact view" IsCheckable="True" Click="OnCompactToggle" />
+            <MenuItem x:Name="FreeItem" Header="Don't snap to corner" IsCheckable="True" Click="OnFreeToggle" />
+            <MenuItem x:Name="AutostartItem" Header="Start with Windows" IsCheckable="True" Click="OnAutostartToggle" />
+            <Separator />
+            <MenuItem Header="Close" Click="OnClose" />
+        </ContextMenu>
+    </Window.ContextMenu>
+
+    <Grid>
+    <Border x:Name="FullView" Background="#0F172A" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="18" Padding="16,14,16,12">
+        <StackPanel>
+            <!-- Header -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Border Width="40" Height="40" CornerRadius="10" Background="#F8FAFC">
+                    <TextBlock Text="&#xE7F6;" FontFamily="{StaticResource Icons}" FontSize="22" Foreground="#0F172A"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                    <TextBlock x:Name="NameText" Text="AirPods" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <TextBlock x:Name="StatusText" Text="● Not connected" FontSize="12" Foreground="{StaticResource Muted}" />
+                </StackPanel>
+                <Button Grid.Column="2" Click="OnMinimizeButton" Content="&#xE921;" FontFamily="{StaticResource Icons}" FontSize="12"
+                        Foreground="{StaticResource Muted}" Background="Transparent" BorderThickness="0" Padding="6"
+                        VerticalAlignment="Top" Cursor="Hand" ToolTip="Compact view" />
+                <Button Grid.Column="3" Click="OnMenuButton" Content="&#xE713;" FontFamily="{StaticResource Icons}" FontSize="14"
+                        Foreground="{StaticResource Muted}" Background="Transparent" BorderThickness="0" Padding="6"
+                        VerticalAlignment="Top" Cursor="Hand" ToolTip="Options" />
+            </Grid>
+
+            <!-- Battery -->
+            <UniformGrid Columns="3" Margin="0,16,0,0">
+                <StackPanel>
+                    <Grid Width="64" Height="64">
+                        <Ellipse Style="{StaticResource RingTrack}" />
+                        <Ellipse x:Name="LeftRing" Style="{StaticResource RingValue}" />
+                        <TextBlock x:Name="LeftText" Style="{StaticResource RingText}" Text="–" />
+                    </Grid>
+                    <TextBlock Style="{StaticResource RingLabel}" Text="Left" />
+                </StackPanel>
+                <StackPanel>
+                    <Grid Width="64" Height="64">
+                        <Ellipse Style="{StaticResource RingTrack}" />
+                        <Ellipse x:Name="RightRing" Style="{StaticResource RingValue}" />
+                        <TextBlock x:Name="RightText" Style="{StaticResource RingText}" Text="–" />
+                    </Grid>
+                    <TextBlock Style="{StaticResource RingLabel}" Text="Right" />
+                </StackPanel>
+                <StackPanel>
+                    <Grid Width="64" Height="64">
+                        <Ellipse Style="{StaticResource RingTrack}" />
+                        <Ellipse x:Name="CaseRing" Style="{StaticResource RingValue}" />
+                        <TextBlock x:Name="CaseText" Style="{StaticResource RingText}" Text="–" />
+                    </Grid>
+                    <TextBlock Style="{StaticResource RingLabel}" Text="Case" />
+                </StackPanel>
+            </UniformGrid>
+
+            <Border Height="1" Background="#334155" Margin="0,14,0,12" />
+
+            <!-- Heart rate (hidden unless readings are fresh) -->
+            <StackPanel x:Name="HeartPanel" Margin="0,0,0,14" Visibility="Collapsed">
+                <TextBlock Style="{StaticResource SectionTitle}" Text="HEART RATE" />
+                <Grid Margin="0,4,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="&#xEB52;" FontFamily="{StaticResource Icons}" FontSize="18" Foreground="{StaticResource Pink}"
+                                   VerticalAlignment="Center" />
+                        <TextBlock x:Name="HeartText" Text="–" FontSize="24" FontWeight="SemiBold" Foreground="{StaticResource Pink}"
+                                   Margin="8,0,0,0" VerticalAlignment="Center" />
+                        <TextBlock Text="BPM" FontSize="13" Foreground="#CBD5E1" Margin="8,6,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <Canvas x:Name="HeartCanvas" Grid.Column="1" Width="120" Height="34" HorizontalAlignment="Right">
+                        <Polyline x:Name="HeartLine" Stroke="{StaticResource Pink}" StrokeThickness="2" StrokeLineJoin="Round" />
+                    </Canvas>
+                </Grid>
+            </StackPanel>
+
+            <!-- Volume of the AirPods' playback device in Windows (hidden when they are not one). The bar is a slider,
+                 the wheel steps it, and the percentage toggles mute. -->
+            <StackPanel x:Name="VolumePanel" Margin="0,0,0,8" Visibility="Collapsed" Background="Transparent" MouseWheel="OnVolumeWheel">
+                <Grid>
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="VOLUME" />
+                    <TextBlock x:Name="VolumeText" Text="–" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right"
+                               Cursor="Hand" ToolTip="Mute / unmute" MouseLeftButtonDown="OnVolumeMuteClick" />
+                </Grid>
+                <!-- Taller than the bar it holds, so the bar is easy to hit. -->
+                <Grid x:Name="VolumeSlider" Height="18" Margin="0,2,0,0" Background="Transparent" Cursor="Hand"
+                      MouseLeftButtonDown="OnVolumeSliderDown" MouseMove="OnVolumeSliderMove" MouseLeftButtonUp="OnVolumeSliderUp">
+                <Grid Height="6" VerticalAlignment="Center" IsHitTestVisible="False">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition x:Name="VolumeFillColumn" Width="0*" />
+                        <ColumnDefinition x:Name="VolumeRestColumn" Width="100*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.ColumnSpan="2" Background="{StaticResource Track}" CornerRadius="3" />
+                    <Border x:Name="VolumeFill" Background="#F8FAFC" CornerRadius="3" />
+                </Grid>
+                </Grid>
+            </StackPanel>
+
+            <!-- Listening mode: a click presses the hotkey bound to that mode in WPods -->
+            <Grid>
+                <TextBlock Style="{StaticResource SectionTitle}" Text="LISTENING MODE" />
+                <TextBlock x:Name="ModeOffText" Text="Off" FontSize="12" Foreground="{StaticResource Muted}"
+                           HorizontalAlignment="Right" Visibility="Collapsed" />
+            </Grid>
+            <UniformGrid Columns="3" Margin="-2,8,-2,0">
+                <Border x:Name="AncPill" Style="{StaticResource ModePill}">
+                    <TextBlock Style="{StaticResource ModeText}" Text="ANC" />
+                </Border>
+                <Border x:Name="AdaptivePill" Style="{StaticResource ModePill}">
+                    <TextBlock Style="{StaticResource ModeText}" Text="Adaptive" />
+                </Border>
+                <Border x:Name="TransparencyPill" Style="{StaticResource ModePill}">
+                    <TextBlock Style="{StaticResource ModeText}" Text="Transparent" />
+                </Border>
+            </UniformGrid>
+
+            <!-- Footer -->
+            <Grid Margin="0,12,0,0">
+                <TextBlock x:Name="SourceText" Text="Source: WPods" FontSize="12" Foreground="{StaticResource Muted}" />
+                <TextBlock x:Name="LiveText" Text="OFFLINE" FontSize="12" Foreground="{StaticResource Muted}" HorizontalAlignment="Right" />
+            </Grid>
+        </StackPanel>
+    </Border>
+
+    <!-- Compact view: 270° gauges (volume outside, battery inside) with the mode button in their gap. Double-click expands. -->
+    <Grid x:Name="CompactView" Width="80" Height="80" Visibility="Collapsed" ToolTip="Double-click: expand, wheel: volume"
+          MouseWheel="OnVolumeWheel">
+        <Ellipse Fill="#0F172A" Stroke="#1E293B" StrokeThickness="1" />
+        <Ellipse x:Name="CompactVolumeTrack" Margin="2" Stroke="#1E293B" StrokeThickness="3" RenderTransformOrigin="0.5,0.5">
+            <Ellipse.RenderTransform>
+                <RotateTransform Angle="135" />
+            </Ellipse.RenderTransform>
+        </Ellipse>
+        <Ellipse x:Name="CompactVolumeRing" Margin="2" Stroke="#F8FAFC" StrokeThickness="3" RenderTransformOrigin="0.5,0.5">
+            <Ellipse.RenderTransform>
+                <RotateTransform Angle="135" />
+            </Ellipse.RenderTransform>
+        </Ellipse>
+        <Ellipse x:Name="CompactTrack" Margin="7" Stroke="{StaticResource Track}" StrokeThickness="4" RenderTransformOrigin="0.5,0.5">
+            <Ellipse.RenderTransform>
+                <RotateTransform Angle="135" />
+            </Ellipse.RenderTransform>
+        </Ellipse>
+        <Ellipse x:Name="CompactRing" Margin="7" Stroke="{StaticResource Green}" StrokeThickness="4" RenderTransformOrigin="0.5,0.5">
+            <Ellipse.RenderTransform>
+                <RotateTransform Angle="135" />
+            </Ellipse.RenderTransform>
+        </Ellipse>
+        <StackPanel VerticalAlignment="Center" Margin="0,0,0,12">
+            <TextBlock x:Name="CompactBattery" Text="–" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" />
+            <StackPanel x:Name="CompactHeart" Orientation="Horizontal" HorizontalAlignment="Center" Visibility="Collapsed">
+                <TextBlock Text="&#xEB52;" FontFamily="{StaticResource Icons}" FontSize="10" Foreground="{StaticResource Pink}"
+                           VerticalAlignment="Center" />
+                <TextBlock x:Name="CompactHeartText" Text="–" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource Pink}"
+                           Margin="4,0,0,0" VerticalAlignment="Center" />
+            </StackPanel>
+        </StackPanel>
+        <Border x:Name="CompactModePill" Width="40" Height="18" CornerRadius="9" Background="#1F2937"
+                HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,4"
+                MouseLeftButtonDown="OnCompactModeClick">
+            <TextBlock x:Name="CompactModeText" Text="–" FontSize="10" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Border>
+    </Grid>
+    </Grid>
+</Window>
