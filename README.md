@@ -25,7 +25,7 @@ Tested only with WPods 0.4.5 and AirPods Pro 3.
 
 ## Download
 
-Download `WPodsWidget.exe` from the [latest release](https://github.com/olivierisKee/wpods-widget/releases/latest) and run it. There is nothing to install.
+Download `WPodsWidget.exe` from the [latest release](https://github.com/OliverKee/wpods-widget/releases/latest) and run it. There is nothing to install.
 
 The file is not signed, so Windows SmartScreen may warn you the first time. Choose **More info**, then **Run anyway**.
 
