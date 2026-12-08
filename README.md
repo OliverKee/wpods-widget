@@ -17,13 +17,21 @@ In the compact view the outer white ring is the volume, the inner green ring is 
 
 ## Requirements
 
-- Windows 10 or 11
+- Windows 10 or 11, 64-bit
 - [WPods](https://github.com/FPNDev/wpods), installed and running
-- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) to build it
+- [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0)
 
 Tested only with WPods 0.4.5 and AirPods Pro 3.
 
-## Build and run
+## Download
+
+Download `WPodsWidget.exe` from the [latest release](https://github.com/olivierisKee/wpods-widget/releases/latest) and run it. There is nothing to install.
+
+The file is not signed, so Windows SmartScreen may warn you the first time. Choose **More info**, then **Run anyway**.
+
+## Build from source
+
+You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
 
 ```powershell
 dotnet publish src/WPods.Widget/WPods.Widget.csproj -c Release -o publish
